@@ -1,0 +1,6 @@
+2026/12/15-16:14:30.539 824c Creating DB C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\IndexedDB\https_mindful-narwhal-2rj9mj-dev-ed.trailblaze.lightning.force.com_0.indexeddb.leveldb since it was missing.
+2026/12/15-16:14:30.620 824c Reusing MANIFEST C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\IndexedDB\https_mindful-narwhal-2rj9mj-dev-ed.trailblaze.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/12/15-16:14:31.065 824c Level-0 table #5: started
+2026/12/15-16:14:31.068 824c Level-0 table #5: 13450 bytes OK
+2026/12/15-16:14:31.070 824c Delete type=0 #3
+2026/12/15-16:14:31.074 7944 Manual compaction at level-0 from '\x00\x09\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0a\x00\x00\x00' @ 0 : 0; will stop at (end)
