@@ -1,3 +1,4 @@
+from pages.accounts_page import AccountsPage
 from pages.app_launcher import AppLauncher
 from pages.login_page import LoginPage
 from pages.sales_home_page import SalesHomePage
@@ -21,5 +22,18 @@ def test_e2e_salesforce(driver, credentials):
     sales_home = SalesHomePage(driver)
     assert sales_home.is_opened(), (
         f"Sales Home is not opened | aplikacja: {sales_home.get_app_name()} "
-        f"| strona: {sales_home.current_path()}"
+        f"| strona: {sales_home.current_path()} | {sales_home.debug_header()}"
+    )
+
+    # Step 4: Open Accounts tab
+    accounts_page = AccountsPage(driver)
+    accounts_page.open()
+    assert accounts_page.is_opened(), (
+        f"Accounts page is not opened | strona: {accounts_page.current_path()}"
+    )
+
+    # Step 5: Select All Accounts list view
+    accounts_page.select_list_view("All Accounts")
+    assert accounts_page.is_list_view_selected("All Accounts"), (
+        f"All Accounts list view is not selected | strona: {accounts_page.current_path()}"
     )

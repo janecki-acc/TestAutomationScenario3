@@ -1,6 +1,3 @@
-2026/12/17-16:10:24.340 aff0 Reusing MANIFEST C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\Local Storage\leveldb/MANIFEST-000001
-2026/12/17-16:10:24.383 aff0 Recovering log #3
-2026/12/17-16:10:24.418 aff0 Reusing old log C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\Local Storage\leveldb/000003.log 
-2026/12/17-16:10:41.778 8ce0 Level-0 table #5: started
-2026/12/17-16:10:41.794 8ce0 Level-0 table #5: 12041 bytes OK
-2026/12/17-16:10:41.798 8ce0 Delete type=0 #3
+2026/12/17-16:20:10.051 9c74 Reusing MANIFEST C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\Local Storage\leveldb/MANIFEST-000001
+2026/12/17-16:20:10.071 9c74 Recovering log #4
+2026/12/17-16:20:10.094 9c74 Reusing old log C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\Local Storage\leveldb/000004.log 

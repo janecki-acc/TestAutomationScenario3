@@ -1,4 +1,4 @@
-from selenium.common.exceptions import (
+﻿from selenium.common.exceptions import (
     StaleElementReferenceException,
     TimeoutException,
     WebDriverException,
@@ -12,7 +12,7 @@ _JS_FIND_VISIBLE = """
 const r = document.evaluate(arguments[0], document, null, 7, null);
 for (let i = 0; i < r.snapshotLength; i++) {
     const el = r.snapshotItem(i);
-    if (el.offsetParent !== null) {
+    if (el.getClientRects().length > 0) {
         if (arguments[1]) { el.click(); }
         return true;
     }
@@ -117,3 +117,19 @@ class BasePage:
         from selenium.webdriver.common.action_chains import ActionChains
         self.js_click(locator)
         ActionChains(self.driver).send_keys(text).perform()
+
+
+    def js_text_visible(self, xpath):
+        # Czeka, az element z XPath bedzie widoczny (jedno wywolanie JS)
+        script = """
+        const r = document.evaluate(arguments[0], document, null, 7, null);
+        for (let i = 0; i < r.snapshotLength; i++) {
+            if (r.snapshotItem(i).getClientRects().length > 0) { return true; }
+        }
+        return false;
+        """
+        try:
+            self.wait.until(lambda d: d.execute_script(script, xpath))
+            return True
+        except TimeoutException:
+            return False
