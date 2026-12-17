@@ -33,3 +33,7 @@ class AccountsPage(BasePage):
 
     def is_list_view_selected(self, name):
         return self.js_text_visible(self._list_view_header(name))
+    FIRST_ACCOUNT_LINK = (By.XPATH, "//table[@role='grid']//tbody//th//a")
+
+    def open_first_account(self):
+        self.js_click(self.FIRST_ACCOUNT_LINK)

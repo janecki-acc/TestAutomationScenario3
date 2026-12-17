@@ -1,3 +1,4 @@
+﻿from pages.account_page import AccountPage
 from pages.accounts_page import AccountsPage
 from pages.app_launcher import AppLauncher
 from pages.login_page import LoginPage
@@ -36,4 +37,15 @@ def test_e2e_salesforce(driver, credentials):
     accounts_page.select_list_view("All Accounts")
     assert accounts_page.is_list_view_selected("All Accounts"), (
         f"All Accounts list view is not selected | strona: {accounts_page.current_path()}"
+    )
+
+    # Step 6: Open account and click Edit
+    accounts_page.open_first_account()
+    account_page = AccountPage(driver)
+    assert account_page.is_opened(), (
+        f"Account record page is not opened | strona: {account_page.current_path()}"
+    )
+    account_page.click_edit()
+    assert account_page.is_edit_form_opened(), (
+        f"Edit form is not opened | strona: {account_page.current_path()}"
     )

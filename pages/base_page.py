@@ -12,7 +12,7 @@ _JS_FIND_VISIBLE = """
 const r = document.evaluate(arguments[0], document, null, 7, null);
 for (let i = 0; i < r.snapshotLength; i++) {
     const el = r.snapshotItem(i);
-    if (el.getClientRects().length > 0) {
+    if (el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden") {
         if (arguments[1]) { el.click(); }
         return true;
     }
@@ -133,3 +133,4 @@ class BasePage:
             return True
         except TimeoutException:
             return False
+
