@@ -1,4 +1,6 @@
+from pages.app_launcher import AppLauncher
 from pages.login_page import LoginPage
+from pages.sales_home_page import SalesHomePage
 from pages.setup_home_page import SetupHomePage
 
 
@@ -10,5 +12,14 @@ def test_e2e_salesforce(driver, credentials):
 
     # Step 2: Log in with credentials from prerequisites
     login_page.login(credentials["username"], credentials["password"])
-    setup_home = SetupHomePage(driver)
-    assert setup_home.is_opened(), "Salesforce Setup Home page is not opened"
+    assert SetupHomePage(driver).is_opened(), "Salesforce Setup Home page is not opened"
+
+    # Step 3: Open App Launcher, search for Sales and open it
+    app_launcher = AppLauncher(driver)
+    assert app_launcher.open(), "App Launcher search field is not visible"
+    app_launcher.open_app("Sales")
+    sales_home = SalesHomePage(driver)
+    assert sales_home.is_opened(), (
+        f"Sales Home is not opened | aplikacja: {sales_home.get_app_name()} "
+        f"| strona: {sales_home.current_path()}"
+    )
