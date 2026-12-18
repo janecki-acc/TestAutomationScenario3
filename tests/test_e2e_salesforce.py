@@ -1,4 +1,5 @@
-﻿from pages.account_page import AccountPage
+import pytest
+from pages.account_page import AccountPage
 from pages.accounts_page import AccountsPage
 from pages.app_launcher import AppLauncher
 from pages.login_page import LoginPage
@@ -99,4 +100,28 @@ def test_e2e_salesforce(driver, credentials):
 
     assert contact_form.is_opened(), (
         "New Contact form is not opened"
+    )
+
+    # Step 11: Create Contact
+    contact_form.fill_contact_information()
+
+    created_contact_name = contact_form.full_name
+
+    contact_form.save()
+
+    if not contact_form.wait_until_closed():
+        diagnosis = contact_form.diagnose_save()
+        pytest.fail(
+            f"New Contact save failed | diagnosis: {diagnosis}",
+            pytrace=False
+        )
+
+    # Verify the new contact appears in Contacts related list
+    contact_xpath = (
+        "//*[contains(normalize-space(.),"
+        f"'{created_contact_name}')]"
+    )
+
+    assert account_page.js_text_visible(contact_xpath), (
+        f"Created contact not found: {created_contact_name}"
     )
