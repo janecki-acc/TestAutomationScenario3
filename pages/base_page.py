@@ -1,4 +1,4 @@
-﻿from selenium.common.exceptions import (
+from selenium.common.exceptions import (
     StaleElementReferenceException,
     TimeoutException,
     WebDriverException,
@@ -112,13 +112,6 @@ class BasePage:
             return self.driver.execute_script("return location.pathname")
         except WebDriverException:
             return "?"
-    def js_type(self, locator, text):
-        # Klik przez JS ustawia fokus w polu, potem prawdziwe nacisniecia klawiszy
-        from selenium.webdriver.common.action_chains import ActionChains
-        self.js_click(locator)
-        ActionChains(self.driver).send_keys(text).perform()
-
-
     def js_text_visible(self, xpath):
         # Czeka, az element z XPath bedzie widoczny (jedno wywolanie JS)
         script = """
@@ -134,3 +127,8 @@ class BasePage:
         except TimeoutException:
             return False
 
+    def js_type(self, locator, text):
+        from selenium.webdriver.common.action_chains import ActionChains
+
+        self.js_click(locator)
+        ActionChains(self.driver).send_keys(text).perform()

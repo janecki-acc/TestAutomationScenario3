@@ -49,3 +49,13 @@ def test_e2e_salesforce(driver, credentials):
     assert account_page.is_edit_form_opened(), (
         f"Edit form is not opened | strona: {account_page.current_path()}"
     )
+
+    # Step 7: Edit Account fields and save
+    account_page.select_parent_account()
+    account_page.set_phone()
+    account_page.set_rating()
+    account_page.save()
+
+    assert account_page.is_saved(), (
+        "Account save confirmation was not displayed"
+    )
