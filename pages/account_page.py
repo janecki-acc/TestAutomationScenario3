@@ -62,6 +62,35 @@ class AccountPage(BasePage):
         return self.js_text_visible(self.EDIT_MODAL_HEADER)
 
     def select_parent_account(self):
+        expected = "Dickenson plc"
+
+        script = """
+        const result = document.evaluate(
+            "//input[@aria-label='Parent Account']",
+            document,
+            null,
+            XPathResult.FIRST_ORDERED_NODE_TYPE,
+            null
+        );
+
+        const input = result.singleNodeValue;
+
+        if (!input) return null;
+
+        return {
+            value: input.value,
+            dataValue: input.getAttribute("data-value")
+        };
+        """
+
+        current = self.driver.execute_script(script)
+
+        if current and (
+            current["value"] == expected
+            or current["dataValue"] == expected
+        ):
+            return
+
         self.js_type(self.PARENT_ACCOUNT, "Dickenson")
         self.js_click(self.PARENT_OPTION)
 
@@ -110,3 +139,55 @@ class AccountPage(BasePage):
 
     def is_saved(self):
         return self.js_text_visible(self.SUCCESS_TOAST[1])
+    # Step 8: Verify saved values in Details
+
+    DETAILS_TAB = (
+        By.XPATH,
+        "//*[@role='tab' and normalize-space(.)='Details']"
+    )
+
+    def open_details(self):
+        self.js_click(self.DETAILS_TAB)
+
+    def get_detail_value(self, field_name):
+        script = """
+        const field = arguments[0];
+
+        const xpath =
+            "//span[contains(@class,'test-id__field-label') " +
+            "and normalize-space(.)='" + field + "']";
+
+        const result = document.evaluate(
+            xpath,
+            document,
+            null,
+            XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
+            null
+        );
+
+        for (let i = 0; i < result.snapshotLength; i++) {
+            const label = result.snapshotItem(i);
+
+            if (label.getClientRects().length === 0) continue;
+
+            const container = label.closest(".test-id__output-root");
+
+            if (!container) continue;
+
+            const value = container.querySelector(
+                ".test-id__field-value"
+            );
+
+            if (!value) continue;
+
+            return value.innerText.trim();
+        }
+
+        return null;
+        """
+
+        self.wait.until(
+            lambda d: d.execute_script(script, field_name) is not None
+        )
+
+        return self.driver.execute_script(script, field_name)

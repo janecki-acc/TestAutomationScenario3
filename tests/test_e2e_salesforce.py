@@ -59,3 +59,22 @@ def test_e2e_salesforce(driver, credentials):
     assert account_page.is_saved(), (
         "Account save confirmation was not displayed"
     )
+
+    # Step 8: Verify saved Account details
+    account_page.open_details()
+
+    parent_account = account_page.get_detail_value("Parent Account")
+    phone = account_page.get_detail_value("Phone")
+    rating = account_page.get_detail_value("Rating")
+
+    assert "Dickenson plc" in parent_account, (
+        f"Incorrect Parent Account: {parent_account}"
+    )
+
+    assert phone == "123456789", (
+        f"Incorrect Phone: {phone}"
+    )
+
+    assert rating == "Hot", (
+        f"Incorrect Rating: {rating}"
+    )
