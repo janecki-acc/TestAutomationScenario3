@@ -136,3 +136,40 @@ def test_e2e_salesforce(driver, credentials):
     assert contact_page.is_opened(created_contact_name), (
         f"Contact record is not opened: {created_contact_name}"
     )
+
+    # Step 13: Verify Contact Details
+    contact_page.open_details()
+
+    expected_values = {
+        "Phone": "123456789",
+        "Home Phone": "123456780",
+        "Mobile": "123456781",
+        "Title": "QA Automation Engineer",
+        "Other Phone": "123456782",
+        "Department": "Quality Assurance",
+        "Fax": "123456783",
+        "Birthdate": "15.01.2000",
+        "Email": contact_form.email,
+        "Assistant": "Test Assistant",
+        "Lead Source": "Web",
+        "Asst. Phone": "123456784",
+    }
+
+    for field, expected in expected_values.items():
+        actual = contact_page.get_detail_value(field)
+
+        assert actual == expected, (
+            f"Incorrect {field}: expected {expected}, got {actual}"
+        )
+
+    name = contact_page.get_detail_value("Name")
+
+    assert created_contact_name in name, (
+        f"Incorrect Contact Name: {name}"
+    )
+
+    account = contact_page.get_detail_value("Account Name")
+
+    assert "Burlington Textiles Corp of America" in account, (
+        f"Incorrect Account Name: {account}"
+    )
