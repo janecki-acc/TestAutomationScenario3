@@ -259,3 +259,13 @@ class AccountPage(BasePage):
 
     def click_new_contact(self):
         self.js_click(self.NEW_CONTACT_BUTTON)
+
+    # Step 12: Open created Contact
+
+    def open_contact(self, contact_name):
+        xpath = (
+            "//a[.//span[normalize-space(.)="
+            f"'{contact_name}']]"
+        )
+
+        self.js_click((By.XPATH, xpath))

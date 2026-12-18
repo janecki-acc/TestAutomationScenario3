@@ -125,3 +125,14 @@ def test_e2e_salesforce(driver, credentials):
     assert account_page.js_text_visible(contact_xpath), (
         f"Created contact not found: {created_contact_name}"
     )
+
+    # Step 12: Open newly created Contact
+    account_page.open_contact(created_contact_name)
+
+    from pages.contact_page import ContactPage
+
+    contact_page = ContactPage(driver)
+
+    assert contact_page.is_opened(created_contact_name), (
+        f"Contact record is not opened: {created_contact_name}"
+    )
