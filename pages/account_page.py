@@ -131,6 +131,30 @@ class AccountPage(BasePage):
             .perform()
 
     def set_rating(self):
+        expected = "Hot"
+
+        script = """
+        const result = document.evaluate(
+            "//button[@role='combobox' and @aria-label='Rating']",
+            document,
+            null,
+            XPathResult.FIRST_ORDERED_NODE_TYPE,
+            null
+        );
+
+        const button = result.singleNodeValue;
+
+        if (!button) return null;
+
+        return button.getAttribute("data-value")
+            || button.innerText.trim();
+        """
+
+        current = self.driver.execute_script(script)
+
+        if current == expected:
+            return
+
         self.js_click(self.RATING)
         self.js_click(self.RATING_HOT)
 
@@ -191,3 +215,47 @@ class AccountPage(BasePage):
         )
 
         return self.driver.execute_script(script, field_name)
+
+    # Steps 9-10: Related tab and New Contact
+
+    RELATED_TAB = (
+        By.XPATH,
+        "//a[@role='tab' and @data-label='Related']"
+    )
+
+    CONTACTS_SECTION = (
+        By.XPATH,
+        "//span[@title='Contacts']"
+    )
+
+    NEW_CONTACT_BUTTON = (
+        By.XPATH,
+        "//button[@name='NewContact']"
+    )
+
+    def open_related(self):
+        self.js_click(self.RELATED_TAB)
+
+    def is_related_opened(self):
+        script = """
+        const result = document.evaluate(
+            "//a[@role='tab' and @data-label='Related']",
+            document,
+            null,
+            XPathResult.FIRST_ORDERED_NODE_TYPE,
+            null
+        );
+
+        const tab = result.singleNodeValue;
+
+        return tab &&
+               tab.getAttribute("aria-selected") === "true";
+        """
+
+        return bool(self.driver.execute_script(script))
+
+    def is_contacts_section_visible(self):
+        return self.js_is_visible(self.CONTACTS_SECTION)
+
+    def click_new_contact(self):
+        self.js_click(self.NEW_CONTACT_BUTTON)

@@ -78,3 +78,25 @@ def test_e2e_salesforce(driver, credentials):
     assert rating == "Hot", (
         f"Incorrect Rating: {rating}"
     )
+
+    # Step 9: Open Related tab
+    account_page.open_related()
+
+    assert account_page.is_related_opened(), (
+        "Related tab is not active"
+    )
+
+    assert account_page.is_contacts_section_visible(), (
+        "Contacts section is not visible"
+    )
+
+    # Step 10: Open New Contact form
+    account_page.click_new_contact()
+
+    from pages.contact_form import ContactForm
+
+    contact_form = ContactForm(driver)
+
+    assert contact_form.is_opened(), (
+        "New Contact form is not opened"
+    )
