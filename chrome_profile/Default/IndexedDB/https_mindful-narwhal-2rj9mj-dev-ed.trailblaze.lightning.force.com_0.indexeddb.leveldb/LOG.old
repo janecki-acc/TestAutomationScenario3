@@ -1,9 +1,0 @@
-2026/12/17-16:28:04.878 a434 Reusing MANIFEST C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\IndexedDB\https_mindful-narwhal-2rj9mj-dev-ed.trailblaze.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
-2026/12/17-16:28:04.895 a434 Recovering log #12
-2026/12/17-16:28:04.907 a434 Reusing old log C:\Users\mateusz.janecki\PycharmProjects\TestAutomationScenario3\chrome_profile\Default\IndexedDB\https_mindful-narwhal-2rj9mj-dev-ed.trailblaze.lightning.force.com_0.indexeddb.leveldb/000012.log 
-2026/12/17-16:28:06.615 a434 Compacting 1@1 + 1@2 files
-2026/12/17-16:28:06.753 a434 Generated table #15@1: 936 keys, 1140970 bytes
-2026/12/17-16:28:06.757 a434 Compacted 1@1 + 1@2 files => 1140970 bytes
-2026/12/17-16:28:06.759 a434 compacted to: files[ 0 0 1 0 0 0 0 ]
-2026/12/17-16:28:06.761 a434 Delete type=2 #10
-2026/12/17-16:28:06.761 a434 Delete type=2 #13
