@@ -87,3 +87,79 @@ class ContactPage(BasePage):
         )
 
         return self.driver.execute_script(script, field_name)
+
+    # Step 14: Global Search
+
+    def search_contact_globally(self, contact_name):
+        from selenium.webdriver.common.keys import Keys
+        from selenium.webdriver.common.action_chains import ActionChains
+        from selenium.webdriver.support import expected_conditions as EC
+
+        search_button = self.wait.until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "button[aria-label='Search']")
+            )
+        )
+
+        search_button.click()
+
+        focus_script = """
+            function findSearch(root) {
+                for (const el of root.querySelectorAll("*")) {
+                    if (
+                        el.tagName === "INPUT" &&
+                        el.getAttribute("placeholder") === "Search..." &&
+                        el.getClientRects().length > 0
+                    ) {
+                        return el;
+                    }
+
+                    if (el.shadowRoot) {
+                        const found = findSearch(el.shadowRoot);
+                        if (found) return found;
+                    }
+                }
+
+                return null;
+            }
+
+            const input = findSearch(document);
+
+            if (!input) return false;
+
+            input.focus();
+
+            return input.getRootNode().activeElement === input;
+        """
+
+        self.wait.until(
+            lambda d: d.execute_script(focus_script)
+        )
+
+        ActionChains(self.driver) \
+            .key_down(Keys.CONTROL) \
+            .send_keys("a") \
+            .key_up(Keys.CONTROL) \
+            .send_keys(contact_name) \
+            .send_keys(Keys.ENTER) \
+            .perform()
+
+        result_locator = (
+            By.XPATH,
+            "//a[@data-refid='recordId' and normalize-space(.)=" +
+            self._xpath_literal(contact_name) + "]"
+        )
+
+        result = self.wait.until(
+            EC.visibility_of_element_located(result_locator)
+        )
+
+        return result.get_attribute("href")
+
+    @staticmethod
+    def _xpath_literal(value):
+        if "'" not in value:
+            return "'" + value + "'"
+        if '"' not in value:
+            return '"' + value + '"'
+        raise ValueError("Contact name contains unsupported quotes")

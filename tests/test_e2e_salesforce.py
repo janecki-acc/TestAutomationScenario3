@@ -173,3 +173,12 @@ def test_e2e_salesforce(driver, credentials):
     assert "Burlington Textiles Corp of America" in account, (
         f"Incorrect Account Name: {account}"
     )
+
+    # Step 14: Verify Contact in Global Search
+    result_url = contact_page.search_contact_globally(
+        created_contact_name
+    )
+
+    assert "/lightning/r/" in result_url, (
+        f"Contact search result has incorrect URL: {result_url}"
+    )

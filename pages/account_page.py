@@ -98,37 +98,64 @@ class AccountPage(BasePage):
         from selenium.webdriver.common.action_chains import ActionChains
         from selenium.webdriver.common.keys import Keys
 
+        expected = "123456789"
+
         script = """
-        const r = document.evaluate(
-            "//input[@name='Phone']",
-            document,
-            null,
-            XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
-            null
-        );
+            function findPhone(root) {
+                for (const el of root.querySelectorAll("*")) {
+                    if (
+                        el.tagName === "INPUT" &&
+                        el.name === "Phone" &&
+                        el.getClientRects().length > 0
+                    ) {
+                        return el;
+                    }
 
-        for (let i = 0; i < r.snapshotLength; i++) {
-            const el = r.snapshotItem(i);
+                    if (el.shadowRoot) {
+                        const found = findPhone(el.shadowRoot);
+                        if (found) return found;
+                    }
+                }
 
-            if (el.getClientRects().length > 0) {
-                el.focus();
-                return true;
+                return null;
             }
-        }
 
-        return false;
+            const phone = findPhone(document);
+
+            if (!phone) return null;
+
+            if (arguments[0] === "focus") {
+                phone.focus();
+                phone.select();
+            }
+
+            return phone.value;
         """
 
         self.wait.until(
-            lambda d: d.execute_script(script)
+            lambda d: d.execute_script(script, "focus") is not None
         )
 
-        ActionChains(self.driver) \
-            .key_down(Keys.CONTROL) \
-            .send_keys("a") \
-            .key_up(Keys.CONTROL) \
-            .send_keys("123456789") \
-            .perform()
+        for index, character in enumerate(expected):
+            ActionChains(self.driver).send_keys(character).perform()
+
+            current = self.driver.execute_script(script, "read")
+
+            print(f"[STEP 7] Character {index + 1}: {current}")
+
+            assert current == expected[:index + 1], (
+                f"Phone typing failed at character {index + 1}: {current}"
+            )
+
+        ActionChains(self.driver).send_keys(Keys.TAB).perform()
+
+        actual = self.driver.execute_script(script, "read")
+
+        print(f"[STEP 7] Phone before save: {actual}")
+
+        assert actual == expected, (
+            f"Incorrect Phone before save: {actual}"
+        )
 
     def set_rating(self):
         expected = "Hot"
@@ -263,9 +290,40 @@ class AccountPage(BasePage):
     # Step 12: Open created Contact
 
     def open_contact(self, contact_name):
-        xpath = (
-            "//a[.//span[normalize-space(.)="
-            f"'{contact_name}']]"
-        )
+        script = """
+            const expected = arguments[0];
 
-        self.js_click((By.XPATH, xpath))
+            function findContact(root) {
+                for (const el of root.querySelectorAll("a")) {
+                    const text = el.innerText?.trim() || "";
+
+                    if (
+                        (text === expected ||
+                         text === "Mr. " + expected) &&
+                        el.getClientRects().length > 0
+                    ) {
+                        return el;
+                    }
+                }
+
+                for (const el of root.querySelectorAll("*")) {
+                    if (el.shadowRoot) {
+                        const found = findContact(el.shadowRoot);
+                        if (found) return found;
+                    }
+                }
+
+                return null;
+            }
+
+            const link = findContact(document);
+
+            if (!link) return false;
+
+            link.click();
+            return true;
+        """
+
+        self.wait.until(
+            lambda d: d.execute_script(script, contact_name)
+        )
