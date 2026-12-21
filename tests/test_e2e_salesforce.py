@@ -182,3 +182,10 @@ def test_e2e_salesforce(driver, credentials):
     assert "/lightning/r/" in result_url, (
         f"Contact search result has incorrect URL: {result_url}"
     )
+
+    # Step 15: Log Out
+    assert contact_page.logout(), (
+        "Salesforce logout failed"
+    )
+
+    print("[STEP 15] Logout successful")

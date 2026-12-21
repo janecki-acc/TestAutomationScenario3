@@ -163,3 +163,37 @@ class ContactPage(BasePage):
         if '"' not in value:
             return '"' + value + '"'
         raise ValueError("Contact name contains unsupported quotes")
+
+    # Step 15: Log Out
+
+    def logout(self):
+        from selenium.webdriver.support import expected_conditions as EC
+        from selenium.webdriver.common.by import By
+
+        profile_button = (
+            By.XPATH,
+            "//button[normalize-space(.)='View profile']"
+        )
+
+        logout_link = (
+            By.CSS_SELECTOR,
+            "a[href='/secur/logout.jsp']"
+        )
+
+        self.wait.until(
+            EC.element_to_be_clickable(profile_button)
+        ).click()
+
+        self.wait.until(
+            EC.element_to_be_clickable(logout_link)
+        ).click()
+
+        self.wait.until(
+            lambda d: (
+                "login.salesforce.com" in d.current_url
+                or "/login" in d.current_url.lower()
+                or "/secur/logout.jsp" in d.current_url
+            )
+        )
+
+        return True
