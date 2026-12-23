@@ -43,3 +43,24 @@ def step_verify_sales(context):
     assert sales_home.is_opened(), (
         f"Sales Home is not opened: {sales_home.current_path()}"
     )
+
+from pages.accounts_page import AccountsPage
+
+@when("I open the Accounts page")
+def step_open_accounts(context):
+    context.accounts_page = AccountsPage(context.driver)
+    context.accounts_page.open()
+
+@then("the Accounts page should be visible")
+def step_verify_accounts(context):
+    assert context.accounts_page.is_opened(), "Accounts page is not opened"
+
+@when("I select the All Accounts list view")
+def step_select_all_accounts(context):
+    context.accounts_page.select_list_view("All Accounts")
+
+@then("the All Accounts list view should be selected")
+def step_verify_all_accounts(context):
+    assert context.accounts_page.is_list_view_selected("All Accounts"), (
+        "All Accounts list view is not selected"
+    )
