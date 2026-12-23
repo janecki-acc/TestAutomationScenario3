@@ -12,9 +12,17 @@ PROFILE_DIR = Path(__file__).parent / "chrome_profile"
 
 def create_driver():
     options = webdriver.ChromeOptions()
+
     options.add_argument(f"--user-data-dir={PROFILE_DIR}")
-    options.add_argument("--start-maximized")
     options.add_argument("--disable-notifications")
+
+    if os.getenv("HEADLESS", "false").lower() == "true":
+        options.add_argument("--headless=new")
+        options.add_argument("--window-size=1920,1080")
+        options.add_argument("--disable-gpu")
+    else:
+        options.add_argument("--start-maximized")
+
     return webdriver.Chrome(options=options)
 
 
