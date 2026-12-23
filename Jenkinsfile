@@ -7,6 +7,14 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    parameters {
+        booleanParam(
+            name: 'RUN_SALESFORCE_LOGIN_DIAGNOSTICS',
+            defaultValue: false,
+            description: 'Run Salesforce login diagnostics manually'
+        )
+    }
+
     environment {
         PYTHON_EXE = 'C:\\Users\\mateusz.janecki\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
     }
@@ -77,6 +85,31 @@ pipeline {
             }
         }
 
+        stage('Salesforce Login Diagnostics') {
+            when {
+                expression {
+                    params.RUN_SALESFORCE_LOGIN_DIAGNOSTICS
+                }
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'salesforce-test-credentials',
+                        usernameVariable: 'SF_USERNAME',
+                        passwordVariable: 'SF_PASSWORD'
+                    )
+                ]) {
+                    withEnv(['HEADLESS=true']) {
+                        bat '''
+                            @echo off
+                            .venv\\Scripts\\python.exe -m pytest tests\\test_salesforce_login_ci.py -v -s --tb=short --junitxml=reports\\salesforce-login.xml
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Run pytest Smoke Tests') {
             steps {
                 bat '.venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\junit.xml'
@@ -86,7 +119,7 @@ pipeline {
 
     post {
         always {
-            junit testResults: 'reports/junit.xml',
+            junit testResults: 'reports/*.xml',
                   allowEmptyResults: true
         }
 
