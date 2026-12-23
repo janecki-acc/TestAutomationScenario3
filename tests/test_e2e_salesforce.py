@@ -15,7 +15,17 @@ def test_e2e_salesforce(driver, credentials):
 
     # Step 2: Log in with credentials from prerequisites
     login_page.login(credentials["username"], credentials["password"])
-    assert SetupHomePage(driver).is_opened(), "Salesforce Setup Home page is not opened"
+
+    if not SetupHomePage(driver).is_opened():
+        print("[LOGIN DIAGNOSTICS]")
+        print("Current URL:", driver.current_url)
+        print("Page title:", driver.title)
+
+        pytest.fail(
+            "Salesforce Setup Home not opened. "
+            "Check whether identity verification is required.",
+            pytrace=False
+        )
 
     # Step 3: Open App Launcher, search for Sales and open it
     app_launcher = AppLauncher(driver)
