@@ -112,6 +112,21 @@ pipeline {
             }
         }
 
+        stage('Edge Headless Diagnostics') {
+            when {
+                expression {
+                    return params.BROWSER == 'edge'
+                }
+            }
+
+            steps {
+                bat '''
+                    @echo off
+                    .venv\\Scripts\\python.exe -c "from selenium import webdriver; o=webdriver.EdgeOptions(); o.add_argument('--headless=new'); d=webdriver.Edge(options=o); d.get('https://example.com'); print('BROWSER:', d.capabilities['browserName']); print('TITLE:', d.title); d.quit()"
+                '''
+            }
+        }
+
         stage('Run pytest Smoke Tests') {
             steps {
                 withEnv([
