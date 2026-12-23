@@ -12,3 +12,4 @@ Stack: Python, pytest, Selenium WebDriver, Page Object Model.
 
 ## Run
 pytest
+CI: Automated Jenkins polling enabled.
