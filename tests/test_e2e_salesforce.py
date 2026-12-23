@@ -7,15 +7,24 @@ from pages.sales_home_page import SalesHomePage
 from pages.setup_home_page import SetupHomePage
 
 
-def test_e2e_salesforce(driver, credentials):
+def test_e2e_salesforce(driver, credentials, subtests):
+    with subtests.test(msg='step_01_open_login_page'):
+        pass
+
     # Step 1: Open Salesforce login page
     login_page = LoginPage(driver)
     login_page.open()
     assert login_page.is_opened(), "Salesforce login page is not opened"
 
+    with subtests.test(msg='step_02_login'):
+        pass
+
     # Step 2: Log in with credentials from prerequisites
     login_page.login(credentials["username"], credentials["password"])
     assert SetupHomePage(driver).is_opened(), "Salesforce Setup Home page is not opened"
+
+    with subtests.test(msg='step_03_open_sales_app'):
+        pass
 
     # Step 3: Open App Launcher, search for Sales and open it
     app_launcher = AppLauncher(driver)
@@ -27,6 +36,9 @@ def test_e2e_salesforce(driver, credentials):
         f"| strona: {sales_home.current_path()} | {sales_home.debug_header()}"
     )
 
+    with subtests.test(msg='step_04_open_accounts'):
+        pass
+
     # Step 4: Open Accounts tab
     accounts_page = AccountsPage(driver)
     accounts_page.open()
@@ -34,11 +46,17 @@ def test_e2e_salesforce(driver, credentials):
         f"Accounts page is not opened | strona: {accounts_page.current_path()}"
     )
 
+    with subtests.test(msg='step_05_select_all_accounts'):
+        pass
+
     # Step 5: Select All Accounts list view
     accounts_page.select_list_view("All Accounts")
     assert accounts_page.is_list_view_selected("All Accounts"), (
         f"All Accounts list view is not selected | strona: {accounts_page.current_path()}"
     )
+
+    with subtests.test(msg='step_06_open_account_edit'):
+        pass
 
     # Step 6: Open account and click Edit
     accounts_page.open_first_account()
@@ -51,6 +69,9 @@ def test_e2e_salesforce(driver, credentials):
         f"Edit form is not opened | strona: {account_page.current_path()}"
     )
 
+    with subtests.test(msg='step_07_edit_account'):
+        pass
+
     # Step 7: Edit Account fields and save
     account_page.select_parent_account()
     account_page.set_phone()
@@ -60,6 +81,9 @@ def test_e2e_salesforce(driver, credentials):
     assert account_page.is_saved(), (
         "Account save confirmation was not displayed"
     )
+
+    with subtests.test(msg='step_08_verify_account_details'):
+        pass
 
     # Step 8: Verify saved Account details
     account_page.open_details()
@@ -80,6 +104,9 @@ def test_e2e_salesforce(driver, credentials):
         f"Incorrect Rating: {rating}"
     )
 
+    with subtests.test(msg='step_09_open_related'):
+        pass
+
     # Step 9: Open Related tab
     account_page.open_related()
 
@@ -91,6 +118,9 @@ def test_e2e_salesforce(driver, credentials):
         "Contacts section is not visible"
     )
 
+    with subtests.test(msg='step_10_open_new_contact'):
+        pass
+
     # Step 10: Open New Contact form
     account_page.click_new_contact()
 
@@ -101,6 +131,9 @@ def test_e2e_salesforce(driver, credentials):
     assert contact_form.is_opened(), (
         "New Contact form is not opened"
     )
+
+    with subtests.test(msg='step_11_create_contact'):
+        pass
 
     # Step 11: Create Contact
     contact_form.fill_contact_information()
@@ -126,6 +159,9 @@ def test_e2e_salesforce(driver, credentials):
         f"Created contact not found: {created_contact_name}"
     )
 
+    with subtests.test(msg='step_12_open_contact'):
+        pass
+
     # Step 12: Open newly created Contact
     account_page.open_contact(created_contact_name)
 
@@ -136,6 +172,9 @@ def test_e2e_salesforce(driver, credentials):
     assert contact_page.is_opened(created_contact_name), (
         f"Contact record is not opened: {created_contact_name}"
     )
+
+    with subtests.test(msg='step_13_verify_contact_details'):
+        pass
 
     # Step 13: Verify Contact Details
     contact_page.open_details()
@@ -174,6 +213,9 @@ def test_e2e_salesforce(driver, credentials):
         f"Incorrect Account Name: {account}"
     )
 
+    with subtests.test(msg='step_14_global_search'):
+        pass
+
     # Step 14: Verify Contact in Global Search
     result_url = contact_page.search_contact_globally(
         created_contact_name
@@ -182,6 +224,9 @@ def test_e2e_salesforce(driver, credentials):
     assert "/lightning/r/" in result_url, (
         f"Contact search result has incorrect URL: {result_url}"
     )
+
+    with subtests.test(msg='step_15_logout'):
+        pass
 
     # Step 15: Log Out
     assert contact_page.logout(), (

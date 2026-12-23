@@ -141,23 +141,7 @@ class AccountPage(BasePage):
 
             current = self.driver.execute_script(script, "read")
 
-            active = self.driver.execute_script("""
-                let el = document.activeElement;
 
-                while (el?.shadowRoot?.activeElement) {
-                    el = el.shadowRoot.activeElement;
-                }
-
-                return {
-                    tag: el?.tagName,
-                    name: el?.getAttribute("name"),
-                    value: el?.value
-                };
-            """)
-
-            print(f"[DEBUG] Active after character {index + 1}: {active}")
-
-            print(f"[STEP 7] Character {index + 1}: {current}")
 
             assert current == expected[:index + 1], (
                 f"Phone typing failed at character {index + 1}: {current}"
