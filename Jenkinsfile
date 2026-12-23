@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent {
+        label 'selenium-windows'
+    }
 
     options {
         skipDefaultCheckout(true)
