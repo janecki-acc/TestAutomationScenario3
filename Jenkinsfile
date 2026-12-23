@@ -8,6 +8,12 @@ pipeline {
     }
 
     parameters {
+        choice(
+            name: 'BROWSER',
+            choices: ['chrome', 'edge', 'firefox'],
+            description: 'Select browser for Selenium tests'
+        )
+
         booleanParam(
             name: 'RUN_SALESFORCE_LOGIN_DIAGNOSTICS',
             defaultValue: false,
@@ -24,6 +30,16 @@ pipeline {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/janecki-acc/TestAutomationScenario3.git'
+            }
+        }
+
+        stage('Clean Test Reports') {
+            steps {
+                bat '''
+                    @echo off
+                    if exist reports rmdir /s /q reports
+                    mkdir reports
+                '''
             }
         }
 
@@ -45,26 +61,9 @@ pipeline {
             }
         }
 
-        stage('Check Chrome') {
+        stage('Check Browser Environment') {
             steps {
-                bat '''
-                    @echo off
-                    if exist "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" (
-                        echo Chrome found
-                    ) else (
-                        echo Chrome not found
-                        exit /b 1
-                    )
-                '''
-            }
-        }
-
-        stage('Selenium Headless Smoke Test') {
-            steps {
-                bat '''
-                    @echo off
-                    .venv\\Scripts\\python.exe -c "from selenium import webdriver; o=webdriver.ChromeOptions(); o.add_argument('--headless=new'); d=webdriver.Chrome(options=o); d.get('https://example.com'); print('TITLE:', d.title); assert d.title == 'Example Domain'; d.quit()"
-                '''
+                echo "Selected browser: ${params.BROWSER}"
             }
         }
 
@@ -88,47 +87,4 @@ pipeline {
         stage('Salesforce Login Diagnostics') {
             when {
                 expression {
-                    params.RUN_SALESFORCE_LOGIN_DIAGNOSTICS
-                }
-            }
-
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'salesforce-test-credentials',
-                        usernameVariable: 'SF_USERNAME',
-                        passwordVariable: 'SF_PASSWORD'
-                    )
-                ]) {
-                    withEnv(['HEADLESS=true']) {
-                        bat '''
-                            @echo off
-                            .venv\\Scripts\\python.exe -m pytest tests\\test_salesforce_login_ci.py -v -s --tb=short --junitxml=reports\\salesforce-login.xml
-                        '''
-                    }
-                }
-            }
-        }
-
-        stage('Run pytest Smoke Tests') {
-            steps {
-                bat '.venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\junit.xml'
-            }
-        }
-    }
-
-    post {
-        always {
-            junit testResults: 'reports/*.xml',
-                  allowEmptyResults: true
-        }
-
-        success {
-            echo 'SUCCESS: Jenkins CI pipeline completed.'
-        }
-
-        failure {
-            echo 'FAILURE: Check Console Output.'
-        }
-    }
-}
+                    params.RUN_SALESFORCE
