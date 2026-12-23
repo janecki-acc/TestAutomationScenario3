@@ -87,4 +87,58 @@ pipeline {
         stage('Salesforce Login Diagnostics') {
             when {
                 expression {
-                    params.RUN_SALESFORCE
+                    return params.RUN_SALESFORCE_LOGIN_DIAGNOSTICS
+                }
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'salesforce-test-credentials',
+                        usernameVariable: 'SF_USERNAME',
+                        passwordVariable: 'SF_PASSWORD'
+                    )
+                ]) {
+                    withEnv([
+                        "BROWSER=${params.BROWSER}",
+                        'HEADLESS=true'
+                    ]) {
+                        bat '''
+                            @echo off
+                            .venv\\Scripts\\python.exe -m pytest tests\\test_salesforce_login_ci.py -v -s --tb=short --junitxml=reports\\salesforce-login.xml
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Run pytest Smoke Tests') {
+            steps {
+                withEnv([
+                    "BROWSER=${params.BROWSER}",
+                    'HEADLESS=true'
+                ]) {
+                    bat '''
+                        @echo off
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\junit.xml
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'reports/*.xml',
+                  allowEmptyResults: true
+        }
+
+        success {
+            echo 'SUCCESS: Jenkins CI pipeline completed.'
+        }
+
+        failure {
+            echo 'FAILURE: Check Console Output.'
+        }
+    }
+}
