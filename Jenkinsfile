@@ -37,6 +37,20 @@ pipeline {
             }
         }
 
+        stage('Check Chrome') {
+            steps {
+                bat '''
+                    @echo off
+                    if exist "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" (
+                        echo Chrome found
+                    ) else (
+                        echo Chrome not found
+                        exit /b 1
+                    )
+                '''
+            }
+        }
+
         stage('Selenium Headless Smoke Test') {
             steps {
                 bat '''
@@ -45,9 +59,37 @@ pipeline {
                 '''
             }
         }
+
+        stage('Verify Salesforce Credentials') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'salesforce-test-credentials',
+                        usernameVariable: 'SF_USERNAME',
+                        passwordVariable: 'SF_PASSWORD'
+                    )
+                ]) {
+                    bat '''
+                        @echo off
+                        .venv\\Scripts\\python.exe -c "import os; assert os.getenv('SF_USERNAME') and os.getenv('SF_PASSWORD'), 'Missing Salesforce credentials'; print('Salesforce credentials: CONFIGURED')"
+                    '''
+                }
+            }
+        }
+
+        stage('Run pytest Smoke Tests') {
+            steps {
+                bat '.venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\junit.xml'
+            }
+        }
     }
 
     post {
+        always {
+            junit testResults: 'reports/junit.xml',
+                  allowEmptyResults: true
+        }
+
         success {
             echo 'SUCCESS: Jenkins CI pipeline completed.'
         }
