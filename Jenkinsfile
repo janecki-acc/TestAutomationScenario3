@@ -15,6 +15,12 @@ pipeline {
             defaultValue: false,
             description: 'Run Salesforce login diagnostics manually'
         )
+
+        booleanParam(
+            name: 'RUN_SALESFORCE_E2E',
+            defaultValue: false,
+            description: 'Run full Salesforce E2E test manually'
+        )
     }
 
     environment {
@@ -59,10 +65,7 @@ pipeline {
 
         stage('Chrome Tests') {
             steps {
-                withEnv([
-                    'BROWSER=chrome',
-                    'HEADLESS=true'
-                ]) {
+                withEnv(['BROWSER=chrome', 'HEADLESS=true']) {
                     bat '''
                         @echo off
                         .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\chrome.xml
@@ -73,10 +76,7 @@ pipeline {
 
         stage('Edge Tests') {
             steps {
-                withEnv([
-                    'BROWSER=edge',
-                    'HEADLESS=true'
-                ]) {
+                withEnv(['BROWSER=edge', 'HEADLESS=true']) {
                     bat '''
                         @echo off
                         .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\edge.xml
@@ -87,10 +87,7 @@ pipeline {
 
         stage('Firefox Tests') {
             steps {
-                withEnv([
-                    'BROWSER=firefox',
-                    'HEADLESS=true'
-                ]) {
+                withEnv(['BROWSER=firefox', 'HEADLESS=true']) {
                     bat '''
                         @echo off
                         .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\firefox.xml
@@ -114,13 +111,35 @@ pipeline {
                         passwordVariable: 'SF_PASSWORD'
                     )
                 ]) {
-                    withEnv([
-                        'BROWSER=chrome',
-                        'HEADLESS=true'
-                    ]) {
+                    withEnv(['BROWSER=chrome', 'HEADLESS=true']) {
                         bat '''
                             @echo off
                             .venv\\Scripts\\python.exe -m pytest tests\\test_salesforce_login_ci.py -v -s --tb=short --junitxml=reports\\salesforce-login.xml
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Salesforce E2E Tests') {
+            when {
+                expression {
+                    return params.RUN_SALESFORCE_E2E
+                }
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'salesforce-test-credentials',
+                        usernameVariable: 'SF_USERNAME',
+                        passwordVariable: 'SF_PASSWORD'
+                    )
+                ]) {
+                    withEnv(['BROWSER=chrome', 'HEADLESS=true']) {
+                        bat '''
+                            @echo off
+                            .venv\\Scripts\\python.exe -m pytest tests\\test_e2e_salesforce.py -v -s --tb=short --junitxml=reports\\salesforce-e2e.xml
                         '''
                     }
                 }
@@ -135,7 +154,7 @@ pipeline {
         }
 
         success {
-            echo 'SUCCESS: Cross-browser CI pipeline completed.'
+            echo 'SUCCESS: Jenkins CI pipeline completed.'
         }
 
         failure {
