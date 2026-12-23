@@ -9,6 +9,10 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     parameters {
         booleanParam(
             name: 'RUN_SALESFORCE_LOGIN_DIAGNOSTICS',
@@ -19,7 +23,7 @@ pipeline {
         booleanParam(
             name: 'RUN_SALESFORCE_E2E',
             defaultValue: false,
-            description: 'Run full Salesforce E2E test manually'
+            description: 'Run full Salesforce E2E manually'
         )
     }
 
@@ -68,7 +72,7 @@ pipeline {
                 withEnv(['BROWSER=chrome', 'HEADLESS=true']) {
                     bat '''
                         @echo off
-                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\chrome.xml
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\chrome.xml
                     '''
                 }
             }
@@ -79,7 +83,7 @@ pipeline {
                 withEnv(['BROWSER=edge', 'HEADLESS=true']) {
                     bat '''
                         @echo off
-                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\edge.xml
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\edge.xml
                     '''
                 }
             }
@@ -90,7 +94,7 @@ pipeline {
                 withEnv(['BROWSER=firefox', 'HEADLESS=true']) {
                     bat '''
                         @echo off
-                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\firefox.xml
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v --junitxml=reports\\firefox.xml
                     '''
                 }
             }
