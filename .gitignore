@@ -6,3 +6,5 @@ __pycache__/
 .idea/
 screenshots/chrome_profile/
 chrome_profile/
+
+browser_profiles/
