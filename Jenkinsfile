@@ -10,12 +10,6 @@ pipeline {
     }
 
     parameters {
-        choice(
-            name: 'BROWSER',
-            choices: ['chrome', 'edge', 'firefox'],
-            description: 'Select browser for Selenium tests'
-        )
-
         booleanParam(
             name: 'RUN_SALESFORCE_LOGIN_DIAGNOSTICS',
             defaultValue: false,
@@ -63,24 +57,43 @@ pipeline {
             }
         }
 
-        stage('Check Browser Environment') {
+        stage('Chrome Tests') {
             steps {
-                echo "Selected browser: ${params.BROWSER}"
-            }
-        }
-
-        stage('Verify Salesforce Credentials') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'salesforce-test-credentials',
-                        usernameVariable: 'SF_USERNAME',
-                        passwordVariable: 'SF_PASSWORD'
-                    )
+                withEnv([
+                    'BROWSER=chrome',
+                    'HEADLESS=true'
                 ]) {
                     bat '''
                         @echo off
-                        .venv\\Scripts\\python.exe -c "import os; assert os.getenv('SF_USERNAME') and os.getenv('SF_PASSWORD'), 'Missing Salesforce credentials'; print('Salesforce credentials: CONFIGURED')"
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\chrome.xml
+                    '''
+                }
+            }
+        }
+
+        stage('Edge Tests') {
+            steps {
+                withEnv([
+                    'BROWSER=edge',
+                    'HEADLESS=true'
+                ]) {
+                    bat '''
+                        @echo off
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\edge.xml
+                    '''
+                }
+            }
+        }
+
+        stage('Firefox Tests') {
+            steps {
+                withEnv([
+                    'BROWSER=firefox',
+                    'HEADLESS=true'
+                ]) {
+                    bat '''
+                        @echo off
+                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\firefox.xml
                     '''
                 }
             }
@@ -102,7 +115,7 @@ pipeline {
                     )
                 ]) {
                     withEnv([
-                        "BROWSER=${params.BROWSER}",
+                        'BROWSER=chrome',
                         'HEADLESS=true'
                     ]) {
                         bat '''
@@ -110,35 +123,6 @@ pipeline {
                             .venv\\Scripts\\python.exe -m pytest tests\\test_salesforce_login_ci.py -v -s --tb=short --junitxml=reports\\salesforce-login.xml
                         '''
                     }
-                }
-            }
-        }
-
-        stage('Edge Headless Diagnostics') {
-            when {
-                expression {
-                    return params.BROWSER == 'edge'
-                }
-            }
-
-            steps {
-                bat '''
-                    @echo off
-                    .venv\\Scripts\\python.exe -c "from selenium import webdriver; o=webdriver.EdgeOptions(); o.add_argument('--headless=new'); d=webdriver.Edge(options=o); d.get('https://example.com'); print('BROWSER:', d.capabilities['browserName']); print('TITLE:', d.title); d.quit()"
-                '''
-            }
-        }
-
-        stage('Run pytest Smoke Tests') {
-            steps {
-                withEnv([
-                    "BROWSER=${params.BROWSER}",
-                    'HEADLESS=true'
-                ]) {
-                    bat '''
-                        @echo off
-                        .venv\\Scripts\\python.exe -m pytest tests\\test_ci_smoke.py -v -s --junitxml=reports\\junit.xml
-                    '''
                 }
             }
         }
@@ -151,7 +135,7 @@ pipeline {
         }
 
         success {
-            echo 'SUCCESS: Jenkins CI pipeline completed.'
+            echo 'SUCCESS: Cross-browser CI pipeline completed.'
         }
 
         failure {
