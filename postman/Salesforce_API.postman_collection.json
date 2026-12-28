@@ -1,0 +1,338 @@
+{
+  "info": {
+    "name": "Salesforce_API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Salesforce REST API automation tests"
+  },
+  "item": [
+    {
+      "name": "GET Salesforce Accounts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{instance_url}}/services/data/{{api_version}}/query?q=SELECT Id, Name FROM Account LIMIT 10",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains totalSize\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response).to.have.property(\"totalSize\");",
+              "    pm.expect(response.totalSize).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"Response contains records array\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response).to.have.property(\"records\");",
+              "    pm.expect(response.records).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"All records contain Account fields\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    response.records.forEach(account => {",
+              "        pm.expect(account).to.have.property(\"Id\");",
+              "        pm.expect(account).to.have.property(\"Name\");",
+              "        pm.expect(account.attributes.type).to.eql(\"Account\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Maximum 10 records returned\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.records.length).to.be.at.most(10);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET Salesforce Contacts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{instance_url}}/services/data/{{api_version}}/query?q=SELECT Id, FirstName, LastName, Email FROM Contact LIMIT 10",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains records array\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.records).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"All records are Contacts\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    response.records.forEach(contact => {",
+              "        pm.expect(contact.attributes.type).to.eql(\"Contact\");",
+              "        pm.expect(contact).to.have.property(\"Id\");",
+              "        pm.expect(contact).to.have.property(\"LastName\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Maximum 10 contacts returned\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.records.length).to.be.at.most(10);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Salesforce Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instance_url}}/services/data/{{api_version}}/sobjects/Contact",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"FirstName\": \"Postman\",\r\n  \"LastName\": \"AutomationTest\",\r\n  \"Email\": \"postman.test@example.com\",\r\n  \"Phone\": \"123456789\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Contact created successfully\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.success).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"Response contains Contact ID\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.id).to.be.a(\"string\");",
+              "    pm.expect(response.id.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "if (pm.response.code === 201) {",
+              "    const response = pm.response.json();",
+              "    pm.environment.set(\"contact_id\", response.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH Salesforce Contact",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instance_url}}/services/data/{{api_version}}/sobjects/Contact/{{contact_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Phone\": \"987654321\",\r\n  \"Description\": \"Updated using Postman API automation\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET Contact by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{instance_url}}/services/data/{{api_version}}/sobjects/Contact/{{contact_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Contact ID matches\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.Id).to.eql(",
+              "        pm.environment.get(\"contact_id\")",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Phone was updated\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.Phone).to.eql(\"987654321\");",
+              "});",
+              "",
+              "pm.test(\"Description was updated\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.Description).to.eql(",
+              "        \"Updated using Postman API automation\"",
+              "    );",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE Salesforce Contact",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{instance_url}}/services/data/{{api_version}}/sobjects/Contact/{{contact_id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "instance_url",
+      "value": ""
+    },
+    {
+      "key": "api_version",
+      "value": "v60.0"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "contact_id",
+      "value": ""
+    }
+  ]
+}
