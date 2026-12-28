@@ -1,4 +1,4 @@
-git add .github/workflows/postman-api-tests.yml postman/Salesforce_API.postman_collection.jsonname: Salesforce API Tests
+name: Salesforce API Tests
 
 on:
   workflow_dispatch:
