@@ -1,0 +1,22 @@
+services:
+  salesforce-api-tests:
+    image: salesforce-newman
+    working_dir: /app
+
+    volumes:
+      - ./postman:/app/postman:ro
+      - ./reports/docker:/app/reports
+
+    environment:
+      SF_ACCESS_TOKEN: ${SF_ACCESS_TOKEN:?Salesforce token is required}
+
+    entrypoint: ["sh", "-c"]
+
+    command:
+      - |
+        newman run postman/Salesforce_API.postman_collection.json \
+          --env-var "instance_url=https://mindful-narwhal-2rj9mj-dev-ed.trailblaze.my.salesforce.com" \
+          --env-var "api_version=v60.0" \
+          --env-var "access_token=$$SF_ACCESS_TOKEN" \
+          --reporters cli,junitfull \
+          --reporter-junitfull-export reports/salesforce-api.xml
