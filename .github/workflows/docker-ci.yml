@@ -22,3 +22,17 @@ jobs:
 
       - name: Verify Newman in Docker
         run: docker run --rm salesforce-newman
+
+      - name: Generate Container Test Report
+        run: |
+          mkdir -p reports/docker
+          docker run --rm \
+            -v "${{ github.workspace }}/reports/docker:/reports" \
+            salesforce-newman \
+            sh -c 'newman --version > /reports/newman-version.txt'
+
+      - name: Upload Docker Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-ci-artifacts
+          path: reports/docker/
